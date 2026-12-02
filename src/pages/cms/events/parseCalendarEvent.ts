@@ -9,6 +9,7 @@ interface Props {
 
 const startTimeRegex = /^(\d{1,2})[.:](\d{2})\s?val\.\s?[-–]?\s?(.*)$/
 const startEndTimeRegex = /^(\d{1,2})[.:](\d{2})\s?[-–]\s?(\d{1,2})[.:](\d{2})\s?val\.\s?[-–]?\s?(.*)$/
+const startDateEndTimeRegex = /^(\d{1,2})\s?d\.\s?[-–]?\s?(\d{1,2})[.:](\d{2})\s?[-–]\s?(\d{1,2})[.:](\d{2})\s?val\.\s?[-–]?\s?(.*)$/
 const startDateTimeRegex = /^(\d{1,2})\s?d\.\s?[-–]?\s?(\d{1,2})[.:](\d{2})\s?val\.\s?[-–]?\s?(.*)$/
 const startDateRegex = /^(\d{1,2})\s?d\.\s?[-–]?\s?(.*)$/
 const startEndDateRegex = /^(\d{1,2})[-–](\d{1,2})\s?d\.\s?[-–]?\s?(.*)$/
@@ -55,6 +56,23 @@ export function parseCalendarEvent({ text, startDate: startDateProp, endDate: en
     const endDate = formatDateTime(baseEndDate
       .set('hour', +startH + 1) // default +1h
       .set('minute', +startM))
+
+    return { title, startDate, endDate, allDay: false }
+  }
+
+  match = startDateEndTimeRegex.exec(normalizedText)
+  if (match) {
+    const [, startDay, startH, startM, endH, endM, title] = match
+
+    const startDate = formatDateTime(baseDate
+      .set('date', +startDay)
+      .set('hour', +startH)
+      .set('minute', +startM))
+
+    const endDate = formatDateTime(baseDate
+      .set('date', +startDay)
+      .set('hour', +endH)
+      .set('minute', +endM))
 
     return { title, startDate, endDate, allDay: false }
   }
