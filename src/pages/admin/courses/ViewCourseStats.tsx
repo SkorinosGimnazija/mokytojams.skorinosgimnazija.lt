@@ -32,6 +32,7 @@ export function ViewCourseStats() {
         </List>
 
         <List>
+          <List.Item>Mokytojai: <b>{query.data.teachers.length}</b></List.Item>
           <List.Item>Kursai: <b>{query.data.recordsCount}</b></List.Item>
           <List.Item>Valandos: <b>{query.data.totalDuration}</b></List.Item>
         </List>
