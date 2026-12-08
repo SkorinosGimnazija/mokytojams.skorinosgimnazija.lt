@@ -3,23 +3,22 @@ import { useRequestHandler } from '@/hooks/useRequestHandler.tsx'
 import { DrawerLayout } from '@/layout/DrawerLayout.tsx'
 import { parseCalendarEvent } from '@/pages/cms/events/parseCalendarEvent.ts'
 import { useCreateCalendarEventMutation } from '@/services/generatedApi.ts'
-import { formatDate, formatDateTime, ISO } from '@/utils/dateUtils.ts'
+import { currentDateTimeFormated, formatDate, ISO } from '@/utils/dateUtils.ts'
 import { errorNotification, validationErrorNotification } from '@/utils/notifications.ts'
-import { Button, Checkbox, Group, Stack, Textarea } from '@mantine/core'
-import { DatePickerInput, DateTimePicker } from '@mantine/dates'
+import { Checkbox, Group, Stack, Textarea } from '@mantine/core'
+import { MaskedDateInput } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
-import dayjs from 'dayjs'
 import React from 'react'
 
 export function CreateCalendarEvent() {
   const form = useForm({
-    mode: 'controlled',
+    mode: 'uncontrolled',
     initialValues: {
       title: '',
       placeholder: '',
       allDay: false,
-      startDate: null as any as string,
-      endDate: null as any as string,
+      startDate: currentDateTimeFormated(),
+      endDate: currentDateTimeFormated(),
     },
     validate: {
       title: isNotEmpty(),
@@ -39,20 +38,10 @@ export function CreateCalendarEvent() {
     }
   })
 
+  const allDay = form.useWatchValue('allDay')
+
   const [createRecord] = useCreateCalendarEventMutation()
   const handleRequest = useRequestHandler({ redirect: false })
-
-  const increaseDay = () => {
-    const startDate = dayjs(form.getValues().startDate)
-    if (!startDate.isValid()) {
-      return
-    }
-
-    const date = startDate.add(1, 'day')
-    const formated = form.getValues().allDay ? formatDate(date) : formatDateTime(date)
-
-    form.setValues({ startDate: formated, endDate: formated })
-  }
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     // if (form.getValues().title) {
@@ -73,7 +62,10 @@ export function CreateCalendarEvent() {
   return (
     <DrawerLayout>
       <form autoComplete="off" onSubmit={form.onSubmit(async (data) => {
-        await handleRequest({ createRecord, data })
+        const response = await handleRequest({ createRecord, data })
+        if (response) {
+          form.setValues({ title: '', placeholder: data[0].title })
+        }
       }, validationErrorNotification)}>
         <Stack>
           <Textarea
@@ -97,47 +89,26 @@ export function CreateCalendarEvent() {
           </Group>
 
           <Group grow align="flex-end">
-            <Button variant="light" onClick={increaseDay}>+1 d.</Button>
-            {form.getValues().allDay ?
-              <>
-                <DatePickerInput
-                  key={form.key('startDate')}
-                  {...form.getInputProps('startDate')}
-                  label="Pradžia"
-                  valueFormat="YYYY-MM-DD"
-                  w="10rem"
-                  withAsterisk
-                />
-                <DatePickerInput
-                  key={form.key('endDate')}
-                  {...form.getInputProps('endDate')}
-                  label="Pabaiga"
-                  valueFormat="YYYY-MM-DD"
-                  w="10rem"
-                  withAsterisk
-                />
-              </>
-              :
-              <>
-                <DateTimePicker
-                  key={form.key('startDate')}
-                  {...form.getInputProps('startDate')}
-                  label="Pradžia"
-                  valueFormat="YYYY-MM-DD HH:mm"
-                  w="10rem"
-                  withAsterisk
-                />
-                <DateTimePicker
-                  key={form.key('endDate')}
-                  {...form.getInputProps('endDate')}
-                  label="Pabaiga"
-                  valueFormat="YYYY-MM-DD HH:mm"
-                  w="10rem"
-                  withAsterisk
-                />
-              </>
-            }
-
+            <MaskedDateInput
+              key={form.key('startDate')}
+              {...form.getInputProps('startDate')}
+              label="Pradžia"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
+              withTime={!allDay}
+              w="10rem"
+              withAsterisk
+            />
+            <MaskedDateInput
+              key={form.key('endDate')}
+              {...form.getInputProps('endDate')}
+              label="Pabaiga"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
+              withTime={!allDay}
+              w="10rem"
+              withAsterisk
+            />
           </Group>
 
           <SubmitButton disabled={form.submitting}/>

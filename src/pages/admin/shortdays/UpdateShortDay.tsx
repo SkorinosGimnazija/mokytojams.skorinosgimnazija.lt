@@ -5,7 +5,7 @@ import { DrawerLayout } from '@/layout/DrawerLayout.tsx'
 import { useCreateShortDayMutation, useGetShortDayQuery, useUpdateShortDayMutation } from '@/services/generatedApi.ts'
 import { validationErrorNotification } from '@/utils/notifications.ts'
 import { Stack } from '@mantine/core'
-import { DatePickerInput } from '@mantine/dates'
+import { MaskedDateInput } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
 import { useEffect, useEffectEvent } from 'react'
 
@@ -51,14 +51,14 @@ export function UpdateShortDay() {
         await handleRequest({ createRecord, updateRecord, data })
       }, validationErrorNotification)}>
         <Stack>
-          <DatePickerInput
+          <MaskedDateInput
             key={form.key('date')}
             {...form.getInputProps('date')}
             label="Data"
-            minDate={new Date()}
             withAsterisk
             highlightToday
-            valueFormat="YYYY-MM-DD"
+            dateSeparator="-"
+            fieldsOrder={['year', 'month', 'day']}
           />
           <SubmitButton disabled={form.submitting || query.isFetching}/>
         </Stack>

@@ -12,6 +12,10 @@ export function currentDateTime(): string {
   return dayjs().toISOString()
 }
 
+export function currentDateTimeFormated(): string {
+  return dayjs().format('YYYY-MM-DD HH:mm')
+}
+
 export function ISO(date: string | dayjs.Dayjs): string {
   return dayjs(date).toISOString()
 }

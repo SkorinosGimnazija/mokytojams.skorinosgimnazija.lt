@@ -10,7 +10,7 @@ import {
 import { currentDate } from '@/utils/dateUtils.ts'
 import { validationErrorNotification } from '@/utils/notifications.ts'
 import { Group, Stack, Textarea, TextInput } from '@mantine/core'
-import { DatePickerInput } from '@mantine/dates'
+import { MaskedDateInput } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
 import React, { useEffect, useEffectEvent } from 'react'
 
@@ -101,12 +101,13 @@ export function UpdateBullyReport() {
               label="Vieta"
             />
 
-            <DatePickerInput
+            <MaskedDateInput
               key={form.key('date')}
               {...form.getInputProps('date')}
               withAsterisk
               highlightToday
-              valueFormat="YYYY-MM-DD"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
               label="Data"
             />
           </Group>

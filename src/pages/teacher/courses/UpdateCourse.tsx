@@ -5,7 +5,7 @@ import { DrawerLayout } from '@/layout/DrawerLayout.tsx'
 import { useCreateCourseMutation, useGetCourseQuery, useUpdateCourseMutation } from '@/services/generatedApi.ts'
 import { validationErrorNotification } from '@/utils/notifications.ts'
 import { Checkbox, Group, NumberInput, Stack, TextInput } from '@mantine/core'
-import { DatePickerInput } from '@mantine/dates'
+import { MaskedDateInput } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
 import React, { useEffect, useEffectEvent } from 'react'
 
@@ -25,7 +25,7 @@ export function UpdateCourse() {
       isUseful: false,
     },
     onValuesChange: (values) => {
-      if (!values.startDate || values.endDate) {
+      if (!values.startDate || values.endDate || form.isDirty('endDate') || form.isTouched('endDate')) {
         return
       }
       form.setFieldValue('endDate', values.startDate)
@@ -100,25 +100,28 @@ export function UpdateCourse() {
           />
 
           <Group grow>
-            <DatePickerInput
+            <MaskedDateInput
               key={form.key('startDate')}
               {...form.getInputProps('startDate')}
               label="Nuo"
               withAsterisk
-              valueFormat="YYYY-MM-DD"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
             />
-            <DatePickerInput
+            <MaskedDateInput
               key={form.key('endDate')}
               {...form.getInputProps('endDate')}
               label="Iki"
               withAsterisk
-              valueFormat="YYYY-MM-DD"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
             />
             <NumberInput
               key={form.key('durationInHours')}
               {...form.getInputProps('durationInHours')}
               label="Trukmė (val.)"
               withAsterisk
+              max={1000000}
               allowNegative={false}
             />
           </Group>

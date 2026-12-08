@@ -13,7 +13,7 @@ import {
 import { currentDate } from '@/utils/dateUtils.ts'
 import { validationErrorNotification } from '@/utils/notifications.ts'
 import { Checkbox, Group, Select, Stack, Textarea } from '@mantine/core'
-import { DatePickerInput } from '@mantine/dates'
+import { MaskedDateInput } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
 import React, { useEffect, useEffectEvent } from 'react'
 
@@ -115,12 +115,13 @@ export function UpdateObservation() {
               comboboxProps={{ withinPortal: false }}
             />
 
-            <DatePickerInput
+            <MaskedDateInput
               key={form.key('date')}
               {...form.getInputProps('date')}
               withAsterisk
               highlightToday
-              valueFormat="YYYY-MM-DD"
+              dateSeparator="-"
+              fieldsOrder={['year', 'month', 'day']}
               label="Data"
             />
           </Group>

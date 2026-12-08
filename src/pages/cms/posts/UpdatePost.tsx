@@ -9,11 +9,11 @@ import {
   useListLanguagesQuery,
   useUpdatePostMutation
 } from '@/services/generatedApi.ts'
-import { currentDateTime, ISO } from '@/utils/dateUtils.ts'
+import { currentDateTimeFormated, formatDateTime, ISO } from '@/utils/dateUtils.ts'
 import { createFormData } from '@/utils/formUtils.ts'
 import { errorNotification, itemSavedNotification, validationErrorNotification } from '@/utils/notifications.ts'
 import { ActionIcon, Button, Checkbox, Grid, Group, Popover, Select, Stack, Textarea, TextInput } from '@mantine/core'
-import { DateTimePicker } from '@mantine/dates'
+import { MaskedDateInput } from '@mantine/dates'
 import { hasLength, isNotEmpty, useForm } from '@mantine/form'
 import { FileIcon, ImageIcon, LinkIcon, YoutubeLogoIcon } from '@phosphor-icons/react'
 import dayjs from 'dayjs'
@@ -39,7 +39,7 @@ export function UpdatePost() {
       optimizeImages: true,
       isFeatured: false,
       showInFeed: true,
-      publishedAt: currentDateTime(),
+      publishedAt: currentDateTimeFormated(),
       modifiedAt: '' as string | null | undefined,
       introText: '',
       text: '',
@@ -69,7 +69,6 @@ export function UpdatePost() {
     validateInputOnChange: true,
     validate: {
       title: isNotEmpty(),
-      slug: isNotEmpty(),
       languageId: isNotEmpty(),
       publishedAt: isNotEmpty(),
       meta: hasLength({ max: 256 }),
@@ -80,6 +79,7 @@ export function UpdatePost() {
         ...data,
         publishedAt: ISO(values.publishedAt),
         modifiedAt: values.modifiedAt ? ISO(values.modifiedAt) : null,
+        slug: values.slug || slug(values.title),
       }
     },
   })
@@ -100,8 +100,8 @@ export function UpdatePost() {
       isPublished: data.isPublished,
       isFeatured: data.isFeatured,
       showInFeed: data.showInFeed,
-      publishedAt: ISO(data.publishedAt),
-      modifiedAt: dayjs().diff(dayjs(data.publishedAt), 'hour') >= 24 ? currentDateTime() : data.modifiedAt,
+      publishedAt: formatDateTime(data.publishedAt),
+      modifiedAt: dayjs().diff(dayjs(data.publishedAt), 'hour') >= 24 ? currentDateTimeFormated() : null,
       introText: data.introText,
       text: data.text,
       meta: data.meta ?? '',
@@ -196,7 +196,6 @@ export function UpdatePost() {
               key={form.key('slug')}
               {...form.getInputProps('slug')}
               label="Nuoroda"
-              withAsterisk
               onBlur={(e) => form.setFieldValue('slug', slug(e.target.value))}
               flex="1"
             />
@@ -436,20 +435,24 @@ export function UpdatePost() {
                   data={languagesQuery.data?.map((x) => ({ value: String(x.id), label: x.name })) ?? []}
                 />
 
-                <DateTimePicker
+                <MaskedDateInput
                   key={form.key('publishedAt')}
                   {...form.getInputProps('publishedAt')}
                   withAsterisk
                   label="Publikavimo data"
-                  valueFormat="YYYY-MM-DD HH:mm"
+                  dateSeparator="-"
+                  fieldsOrder={['year', 'month', 'day']}
+                  withTime
                   highlightToday
                 />
 
-                <DateTimePicker
+                <MaskedDateInput
                   key={form.key('modifiedAt')}
                   {...form.getInputProps('modifiedAt')}
                   label="Atnaujinimo data"
-                  valueFormat="YYYY-MM-DD HH:mm"
+                  dateSeparator="-"
+                  fieldsOrder={['year', 'month', 'day']}
+                  withTime
                   highlightToday
                   clearable
                 />
