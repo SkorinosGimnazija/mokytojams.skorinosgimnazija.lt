@@ -16,9 +16,6 @@ export function ViewCourseStats() {
   })
 
   const query = useGetCourseStatsQuery({ ...form.getValues() })
-  if (!query.data) {
-    return null
-  }
 
   return (
     <PageLayout
@@ -29,21 +26,21 @@ export function ViewCourseStats() {
             <Stat
               w={100}
               label="Mokytojai"
-              value={query.data.teachers.length}
+              value={query.data?.teachers.length ?? 0}
               animate
               thousandSeparator={' '}
             />
             <Stat
               w={100}
               label="Kursai"
-              value={query.data.recordsCount}
+              value={query.data?.recordsCount ?? 0}
               animate
               thousandSeparator={' '}
             />
             <Stat
               w={100}
               label="Valandos"
-              value={query.data.totalDuration}
+              value={query.data?.totalDuration ?? 0}
               animate
               thousandSeparator={' '}
             />
@@ -52,7 +49,7 @@ export function ViewCourseStats() {
       }>
       <Group my="xl" gap="5rem" align="flex-start">
         <List>
-          {query.data.teachers.map((x) => (
+          {query.data?.teachers.map((x) => (
             <List.Item key={x.id}>
               {x.name}: <b>{x.recordsCount}</b> (<b>{x.totalDuration}</b> val.)
             </List.Item>

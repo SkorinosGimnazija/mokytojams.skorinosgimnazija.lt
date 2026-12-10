@@ -16,9 +16,6 @@ export function ViewAchievementsStats() {
   })
 
   const query = useGetAchievementStatsQuery({ ...form.getValues() })
-  if (!query.data) {
-    return null
-  }
 
   return (
     <PageLayout
@@ -29,21 +26,21 @@ export function ViewAchievementsStats() {
             <Stat
               w={100}
               label="Renginiai"
-              value={query.data.recordsCount}
+              value={query.data?.recordsCount ?? 0}
               animate
               thousandSeparator={' '}
             />
             <Stat
               w={100}
               label="Mokytojai"
-              value={query.data.teachersCount}
+              value={query.data?.teachersCount ?? 0}
               animate
               thousandSeparator={' '}
             />
             <Stat
               w={100}
               label="Mokiniai"
-              value={query.data.studentsCount}
+              value={query.data?.studentsCount ?? 0}
               animate
               thousandSeparator={' '}
             />
@@ -53,7 +50,7 @@ export function ViewAchievementsStats() {
 
       <Group my="xl" gap="5rem" align="flex-start">
         <List>
-          {query.data.typeStats.map((x) => (
+          {query.data?.typeStats.map((x) => (
             <List.Item key={x.id}>
               {x.name}: <b>{x.count}</b>
             </List.Item>
