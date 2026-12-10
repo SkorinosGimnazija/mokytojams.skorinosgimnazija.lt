@@ -2,7 +2,7 @@
 import { PageLayout } from '@/layout/PageLayout.tsx'
 import { useGetAchievementStatsQuery } from '@/services/generatedApi.ts'
 import { getYearEnd, getYearStart } from '@/utils/dateUtils.ts'
-import { Group, List } from '@mantine/core'
+import { Group, List, Stat } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import React from 'react'
 
@@ -21,7 +21,35 @@ export function ViewAchievementsStats() {
   }
 
   return (
-    <PageLayout topBar={<SimpleYearPicker form={form}/>}>
+    <PageLayout
+      topBar={
+        <>
+          <SimpleYearPicker form={form}/>
+          <Group ml={50}>
+            <Stat
+              w={100}
+              label="Renginiai"
+              value={query.data.recordsCount}
+              animate
+              thousandSeparator={' '}
+            />
+            <Stat
+              w={100}
+              label="Mokytojai"
+              value={query.data.teachersCount}
+              animate
+              thousandSeparator={' '}
+            />
+            <Stat
+              w={100}
+              label="Mokiniai"
+              value={query.data.studentsCount}
+              animate
+              thousandSeparator={' '}
+            />
+          </Group>
+        </>
+      }>
 
       <Group my="xl" gap="5rem" align="flex-start">
         <List>
@@ -30,12 +58,6 @@ export function ViewAchievementsStats() {
               {x.name}: <b>{x.count}</b>
             </List.Item>
           ))}
-        </List>
-
-        <List>
-          <List.Item>Renginiai: <b>{query.data.recordsCount}</b></List.Item>
-          <List.Item>Mokytojai: <b>{query.data.teachersCount}</b></List.Item>
-          <List.Item>Mokiniai: <b>{query.data.studentsCount}</b></List.Item>
         </List>
       </Group>
 

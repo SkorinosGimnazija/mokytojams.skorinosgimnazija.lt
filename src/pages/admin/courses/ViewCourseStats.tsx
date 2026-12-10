@@ -2,7 +2,7 @@
 import { PageLayout } from '@/layout/PageLayout.tsx'
 import { useGetCourseStatsQuery } from '@/services/generatedApi.ts'
 import { getYearEnd, getYearStart } from '@/utils/dateUtils.ts'
-import { Group, List } from '@mantine/core'
+import { Group, List, Stat } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import React from 'react'
 
@@ -21,7 +21,35 @@ export function ViewCourseStats() {
   }
 
   return (
-    <PageLayout topBar={<SimpleYearPicker form={form}/>}>
+    <PageLayout
+      topBar={
+        <>
+          <SimpleYearPicker form={form}/>
+          <Group ml={50}>
+            <Stat
+              w={100}
+              label="Mokytojai"
+              value={query.data.teachers.length}
+              animate
+              thousandSeparator={' '}
+            />
+            <Stat
+              w={100}
+              label="Kursai"
+              value={query.data.recordsCount}
+              animate
+              thousandSeparator={' '}
+            />
+            <Stat
+              w={100}
+              label="Valandos"
+              value={query.data.totalDuration}
+              animate
+              thousandSeparator={' '}
+            />
+          </Group>
+        </>
+      }>
       <Group my="xl" gap="5rem" align="flex-start">
         <List>
           {query.data.teachers.map((x) => (
@@ -30,13 +58,6 @@ export function ViewCourseStats() {
             </List.Item>
           ))}
         </List>
-
-        <List>
-          <List.Item>Mokytojai: <b>{query.data.teachers.length}</b></List.Item>
-          <List.Item>Kursai: <b>{query.data.recordsCount}</b></List.Item>
-          <List.Item>Valandos: <b>{query.data.totalDuration}</b></List.Item>
-        </List>
-
       </Group>
     </PageLayout>
   )
