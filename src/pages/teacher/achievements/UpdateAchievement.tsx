@@ -206,7 +206,7 @@ export function UpdateAchievement() {
                     key: randomId(),
                     name: '',
                     achievementTypeId: '1',
-                    classroomId: '',
+                    classroomId: form.getValues().students.at(-1)?.classroomId ?? '',
                   })
                 }}
               >
