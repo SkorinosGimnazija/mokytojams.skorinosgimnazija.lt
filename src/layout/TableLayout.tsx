@@ -15,7 +15,7 @@ export function TableLayout({ children, topBar, topBarRight, layout = 'auto' }: 
       <Outlet/>
 
       <Group py="md" pr="md">
-        <Group grow>
+        <Group flex={1}>
           {topBar}
         </Group>
         <Group>

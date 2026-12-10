@@ -39,7 +39,9 @@ export function AdminViewCourses() {
             <Table.Td>{item.creatorName}</Table.Td>
             <Table.Td>
               <Text size="sm">{formatDate(item.startDate)}</Text>
-              <Text size="sm">{formatDate(item.endDate)}</Text>
+              <Text size="sm">
+                {item.startDate != item.endDate && formatDate(item.endDate)}
+              </Text>
             </Table.Td>
             <Table.Td>{item.durationInHours} val.</Table.Td>
             <Table.Td ta="right">

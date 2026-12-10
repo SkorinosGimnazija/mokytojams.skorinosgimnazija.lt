@@ -1608,6 +1608,7 @@ export type GetCourseStatsResponseTeacherStatsResponse = {
   name: string;
   recordsCount: number;
   totalDuration: number;
+  courses: ListOfCourseResponse;
 };
 export type ListOfTeacherStatsResponse =
   GetCourseStatsResponseTeacherStatsResponse[];
