@@ -1379,10 +1379,24 @@ export type AchievementScaleResponse = {
   name: string;
 };
 export type IEnumerableOfAchievementScaleResponse = AchievementScaleResponse[];
+export type GetAchievementStatsResponseTypeAchievementResponse = {
+  id: number;
+  name: string;
+  date: DateOnly;
+  creatorId: number;
+  creatorName: string;
+  scaleId: number;
+  scaleName: string;
+  additionalTeachers: ListOfUserResponse;
+  students: ListOfAchievementStudentResponse;
+};
+export type ListOfTypeAchievementResponse =
+  GetAchievementStatsResponseTypeAchievementResponse[];
 export type GetAchievementStatsResponseTypeStatsResponse = {
   id: number;
   name: string;
   count: number;
+  achievements: ListOfTypeAchievementResponse;
 };
 export type ListOfTypeStatsResponse =
   GetAchievementStatsResponseTypeStatsResponse[];
