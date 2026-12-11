@@ -79,7 +79,7 @@ export function ViewCourseStats() {
                 style={{ cursor: 'pointer', borderBottom: 0 }}
                 onClick={() => toggleTeacher(teacher.id)}
               >
-                <Table.Td>
+                <Table.Td pr={0}>
                   {expanded ? <CaretDownIcon size="1.2rem"/> : <CaretRightIcon size="1.2rem"/>}
                 </Table.Td>
                 <Table.Td>{teacher.name}</Table.Td>

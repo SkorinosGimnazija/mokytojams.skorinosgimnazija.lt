@@ -38,21 +38,21 @@ export function ViewAchievementsStats() {
       topBarRight={
         <Group>
           <Stat
-            w={100}
+            w={125}
             label="Renginiai"
             value={query.data?.recordsCount ?? 0}
             animate
             thousandSeparator={' '}
           />
           <Stat
-            w={100}
+            w={125}
             label="Mokytojai"
             value={query.data?.teachersCount ?? 0}
             animate
             thousandSeparator={' '}
           />
           <Stat
-            w={100}
+            w={125}
             label="Mokiniai"
             value={query.data?.studentsCount ?? 0}
             animate
@@ -77,7 +77,7 @@ export function ViewAchievementsStats() {
                 style={{ cursor: 'pointer', borderBottom: 0 }}
                 onClick={() => toggleType(type.id)}
               >
-                <Table.Td>
+                <Table.Td pr={0}>
                   {expanded ? <CaretDownIcon size="1.2rem"/> : <CaretRightIcon size="1.2rem"/>}
                 </Table.Td>
                 <Table.Td>{type.name}</Table.Td>
