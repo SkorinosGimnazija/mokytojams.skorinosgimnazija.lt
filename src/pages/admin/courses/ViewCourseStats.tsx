@@ -1,9 +1,8 @@
 ﻿import { SimpleYearPicker } from '@/components/inputs/SimpleYearPicker.tsx'
-import { PageLayout } from '@/layout/PageLayout.tsx'
 import { TableLayout } from '@/layout/TableLayout.tsx'
 import { useGetCourseStatsQuery } from '@/services/generatedApi.ts'
 import { formatDate, getYearEnd, getYearStart } from '@/utils/dateUtils.ts'
-import { ActionIcon, Collapse, Group, Stat, Table, Text } from '@mantine/core'
+import { Collapse, Group, Stat, Table, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown'
 import { CaretRightIcon } from '@phosphor-icons/react/CaretRight'
@@ -63,8 +62,8 @@ export function ViewCourseStats() {
       }>
       <Table.Thead>
         <Table.Tr>
-          <Table.Th w={50}/>
-          <Table.Th w="50%">Mokytojas</Table.Th>
+          <Table.Th w="4%"/>
+          <Table.Th w="46%">Mokytojas</Table.Th>
           <Table.Th w="25%">Kursai</Table.Th>
           <Table.Th w="25%">Trukmė</Table.Th>
         </Table.Tr>
@@ -75,7 +74,7 @@ export function ViewCourseStats() {
           return (
             <React.Fragment key={teacher.id}>
               <Table.Tr
-                style={{ cursor: 'pointer' }}
+                style={{ cursor: 'pointer', borderBottom: 0 }}
                 onClick={() => toggleTeacher(teacher.id)}
               >
                 <Table.Td>
@@ -87,14 +86,16 @@ export function ViewCourseStats() {
               </Table.Tr>
               <Table.Tr
                 id={`teacher-courses-${teacher.id}`}
-                style={{ border: 0, '--table-hover-color': 'transparent' }}>
-                <Table.Td colSpan={4} px={16} py={0}>
+                style={{ '--table-hover-color': 'transparent' }}
+              >
+                <Table.Td p={0}></Table.Td>
+                <Table.Td colSpan={3} p={0}>
                   <Collapse expanded={expanded} keepMounted={false}>
                     <Table highlightOnHover>
                       <Table.Thead>
                         <Table.Tr>
                           <Table.Th w="55%">Pavadinimas</Table.Th>
-                          <Table.Th w="25%">Pažymėjimo numeris</Table.Th>
+                          <Table.Th w="25%">Pažymėjimas</Table.Th>
                           <Table.Th w="10%">Data</Table.Th>
                           <Table.Th w="10%">Trukmė</Table.Th>
                         </Table.Tr>
