@@ -2,8 +2,9 @@
 import { TableLayout } from '@/layout/TableLayout.tsx'
 import { useGetCourseStatsQuery } from '@/services/generatedApi.ts'
 import { formatDate, getYearEnd, getYearStart } from '@/utils/dateUtils.ts'
-import { Collapse, Group, Stat, Table, Text } from '@mantine/core'
+import { Collapse, Group, NumberFormatter, Stat, Table, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { StarIcon } from '@phosphor-icons/react'
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown'
 import { CaretRightIcon } from '@phosphor-icons/react/CaretRight'
 import React, { useState } from 'react'
@@ -54,8 +55,9 @@ export function ViewCourseStats() {
           <Stat
             w={125}
             label="Valandos"
-            value={query.data?.totalDuration ?? 0}
+            value={(query.data?.totalDuration ?? 0) / 60}
             animate
+            decimalScale={0}
             thousandSeparator={' '}
           />
         </Group>
@@ -81,8 +83,14 @@ export function ViewCourseStats() {
                   {expanded ? <CaretDownIcon size="1.2rem"/> : <CaretRightIcon size="1.2rem"/>}
                 </Table.Td>
                 <Table.Td>{teacher.name}</Table.Td>
-                <Table.Td>{teacher.recordsCount}</Table.Td>
-                <Table.Td>{teacher.totalDuration} val.</Table.Td>
+                <Table.Td>{teacher.courses.length}</Table.Td>
+                <Table.Td>
+                  <NumberFormatter
+                    value={teacher.totalDuration / 60}
+                    decimalScale={2}
+                    suffix=" val."
+                  />
+                </Table.Td>
               </Table.Tr>
               <Table.Tr
                 id={`teacher-courses-${teacher.id}`}
@@ -94,15 +102,19 @@ export function ViewCourseStats() {
                     <Table highlightOnHover>
                       <Table.Thead>
                         <Table.Tr>
-                          <Table.Th w="55%">Pavadinimas</Table.Th>
+                          <Table.Th w="3%"></Table.Th>
+                          <Table.Th w="47%">Pavadinimas</Table.Th>
                           <Table.Th w="25%">Pažymėjimas</Table.Th>
-                          <Table.Th w="10%">Data</Table.Th>
+                          <Table.Th w="15%">Data</Table.Th>
                           <Table.Th w="10%">Trukmė</Table.Th>
                         </Table.Tr>
                       </Table.Thead>
                       <Table.Tbody>
                         {teacher.courses.map((course) => (
                           <Table.Tr key={course.id}>
+                            <Table.Td pr={0}>
+                              {course.isUseful && <StarIcon size="1.1rem" color="darkorange"/>}
+                            </Table.Td>
                             <Table.Td>
                               {course.title}
                               <Text size="xs">{course.organizer}</Text>
@@ -116,7 +128,13 @@ export function ViewCourseStats() {
                                 {course.startDate != course.endDate && formatDate(course.endDate)}
                               </Text>
                             </Table.Td>
-                            <Table.Td>{course.durationInHours} val.</Table.Td>
+                            <Table.Td>
+                              <NumberFormatter
+                                value={course.durationInMinutes / 60}
+                                decimalScale={2}
+                                suffix=" val."
+                              />
+                            </Table.Td>
                           </Table.Tr>
                         ))}
                       </Table.Tbody>

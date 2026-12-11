@@ -8,8 +8,8 @@ import { useDeleteCourseMutation } from '@/services/generatedApi.ts'
 import { useListCoursesInfiniteQuery } from '@/services/injectedApi.ts'
 import { recordsCountText } from '@/utils/constants.ts'
 import { formatDate } from '@/utils/dateUtils.ts'
-import { Table, Text } from '@mantine/core'
-import { useMemo } from 'react'
+import { NumberFormatter, Table, Text } from '@mantine/core'
+import React, { useMemo } from 'react'
 
 export function ViewCourses() {
   const auth = useAuth()
@@ -39,9 +39,17 @@ export function ViewCourses() {
             <Table.Td>{item.organizer}</Table.Td>
             <Table.Td>
               <Text size="sm">{formatDate(item.startDate)}</Text>
-              <Text size="sm">{formatDate(item.endDate)}</Text>
+              <Text size="sm">
+                {item.startDate != item.endDate && formatDate(item.endDate)}
+              </Text>
             </Table.Td>
-            <Table.Td>{item.durationInHours} val.</Table.Td>
+            <Table.Td>
+              <NumberFormatter
+                value={item.durationInMinutes / 60}
+                decimalScale={2}
+                suffix=" val."
+              />
+            </Table.Td>
             <Table.Td ta="right">
               <EditButton to={item.id}/>
               <DeleteButton onClick={() => deleteRecord(item.id)}/>

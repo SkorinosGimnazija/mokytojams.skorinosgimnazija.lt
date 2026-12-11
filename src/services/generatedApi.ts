@@ -1569,7 +1569,7 @@ export type CourseResponse = {
   organizer: string;
   startDate: DateOnly;
   endDate: DateOnly;
-  durationInHours: number;
+  durationInMinutes: number;
   certificate?: string | null;
   isUseful: boolean;
   creatorId: number;
@@ -1581,7 +1581,7 @@ export type UpdateCourseRequest = {
   organizer: string;
   startDate: DateOnly;
   endDate: DateOnly;
-  durationInHours: number;
+  durationInMinutes: number;
   certificate?: string | null;
   isUseful: boolean;
 };
@@ -1599,14 +1599,13 @@ export type CreateCourseRequest = {
   organizer: string;
   startDate: DateOnly;
   endDate: DateOnly;
-  durationInHours: number;
+  durationInMinutes: number;
   certificate?: string | null;
   isUseful: boolean;
 };
 export type GetCourseStatsResponseTeacherStatsResponse = {
   id: number;
   name: string;
-  recordsCount: number;
   totalDuration: number;
   courses: ListOfCourseResponse;
 };

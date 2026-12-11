@@ -4,8 +4,8 @@ import { useRequestHandler } from '@/hooks/useRequestHandler.tsx'
 import { DrawerLayout } from '@/layout/DrawerLayout.tsx'
 import { useCreateCourseMutation, useGetCourseQuery, useUpdateCourseMutation } from '@/services/generatedApi.ts'
 import { validationErrorNotification } from '@/utils/notifications.ts'
-import { Checkbox, Group, NumberInput, Stack, TextInput } from '@mantine/core'
-import { MaskedDateInput } from '@mantine/dates'
+import { Checkbox, Group, Stack, TextInput } from '@mantine/core'
+import { MaskedDateInput, TimePicker } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
 import React, { useEffect, useEffectEvent } from 'react'
 
@@ -18,9 +18,9 @@ export function UpdateCourse() {
       id,
       title: '',
       organizer: '',
-      startDate: null as string | null,
-      endDate: null as string | null,
-      durationInHours: '',
+      startDate: '',
+      endDate: '',
+      duration: '00:00',
       certificate: '',
       isUseful: false,
     },
@@ -30,18 +30,21 @@ export function UpdateCourse() {
       }
       form.setFieldValue('endDate', values.startDate)
     },
-    transformValues: (values) => ({
-      ...values,
-      durationInHours: Number(values.durationInHours),
-      startDate: String(values.startDate),
-      endDate: String(values.endDate),
-    }),
+    transformValues: (values) => {
+      const { duration, ...other } = values
+      const [hours, minutes] = duration.split(':')
+
+      return ({
+        ...other,
+        durationInMinutes: Number(hours) * 60 + Number(minutes),
+      })
+    },
     validate: {
       title: isNotEmpty(),
       organizer: isNotEmpty(),
       startDate: isNotEmpty(),
       endDate: isNotEmpty(),
-      durationInHours: isNotEmpty(),
+      duration: (v) => (!v || v === '00:00'),
     }
   })
 
@@ -57,7 +60,7 @@ export function UpdateCourse() {
       organizer: data.organizer,
       startDate: data.startDate,
       endDate: data.endDate,
-      durationInHours: String(data.durationInHours),
+      duration: `${Math.floor(data.durationInMinutes / 60)}:${data.durationInMinutes % 60}`,
       certificate: data.certificate ?? '',
       isUseful: data.isUseful,
     })
@@ -116,13 +119,13 @@ export function UpdateCourse() {
               dateSeparator="-"
               fieldsOrder={['year', 'month', 'day']}
             />
-            <NumberInput
-              key={form.key('durationInHours')}
-              {...form.getInputProps('durationInHours')}
-              label="Trukmė (val.)"
+            <TimePicker
+              key={form.key('duration')}
+              {...form.getInputProps('duration')}
+              label="Trukmė (val:min)"
               withAsterisk
-              max={1000000}
-              allowNegative={false}
+              type="duration"
+              max="10000:00:00"
             />
           </Group>
 

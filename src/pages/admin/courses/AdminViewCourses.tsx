@@ -7,7 +7,7 @@ import { useDeleteCourseMutation } from '@/services/generatedApi.ts'
 import { useListCoursesInfiniteQuery } from '@/services/injectedApi.ts'
 import { recordsCountText } from '@/utils/constants.ts'
 import { formatDate } from '@/utils/dateUtils.ts'
-import { Button, Table, Text } from '@mantine/core'
+import { Button, NumberFormatter, Table, Text } from '@mantine/core'
 import React, { useMemo } from 'react'
 import { Link } from 'react-router'
 
@@ -43,7 +43,13 @@ export function AdminViewCourses() {
                 {item.startDate != item.endDate && formatDate(item.endDate)}
               </Text>
             </Table.Td>
-            <Table.Td>{item.durationInHours} val.</Table.Td>
+            <Table.Td>
+              <NumberFormatter
+                value={item.durationInMinutes / 60}
+                decimalScale={2}
+                suffix=" val."
+              />
+            </Table.Td>
             <Table.Td ta="right">
               <ProtectedComponent authRole={'Admin'}>
                 <EditButton to={item.id}/>
