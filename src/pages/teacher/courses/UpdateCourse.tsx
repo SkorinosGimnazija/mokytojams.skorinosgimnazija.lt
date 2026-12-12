@@ -7,6 +7,7 @@ import { validationErrorNotification } from '@/utils/notifications.ts'
 import { Checkbox, Group, Stack, TextInput } from '@mantine/core'
 import { MaskedDateInput, TimePicker } from '@mantine/dates'
 import { isNotEmpty, useForm } from '@mantine/form'
+import dayjs from 'dayjs'
 import React, { useEffect, useEffectEvent } from 'react'
 
 export function UpdateCourse() {
@@ -23,12 +24,6 @@ export function UpdateCourse() {
       duration: '00:00',
       certificate: '',
       isUseful: false,
-    },
-    onValuesChange: (values) => {
-      if (!values.startDate || values.endDate || form.isDirty('endDate') || form.isTouched('endDate')) {
-        return
-      }
-      form.setFieldValue('endDate', values.startDate)
     },
     transformValues: (values) => {
       const { duration, ...other } = values
@@ -71,6 +66,36 @@ export function UpdateCourse() {
       initForm(query.data)
     }
   }, [query.data])
+
+  form.watch('startDate', (e) => {
+    const start = e.value
+    if (!start) return
+
+    const end = form.getValues().endDate
+    if (!end) {
+      form.setFieldValue('endDate', start)
+      return
+    }
+
+    if (dayjs(end).isBefore(dayjs(start))) {
+      form.setFieldValue('endDate', start)
+    }
+  })
+
+  form.watch('endDate', (e) => {
+    const end = e.value
+    if (!end) return
+
+    const start = form.getValues().startDate
+    if (!start) {
+      form.setFieldValue('startDate', end)
+      return
+    }
+
+    if (dayjs(end).isBefore(dayjs(start))) {
+      form.setFieldValue('startDate', end)
+    }
+  })
 
   return (
     <DrawerLayout>
