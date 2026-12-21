@@ -1,24 +1,56 @@
-﻿import { ProtectedComponent } from '@/components/auth/ProtectedComponent.tsx'
-import { DeleteButton } from '@/components/buttons/DeleteButton.tsx'
+﻿import { DeleteButton } from '@/components/buttons/DeleteButton.tsx'
 import { EditButton } from '@/components/buttons/EditButton.tsx'
 import { useFetchPageInViewport } from '@/hooks/useFetchPageInViewport.tsx'
 import { TableLayout } from '@/layout/TableLayout.tsx'
-import { useDeleteCourseMutation } from '@/services/generatedApi.ts'
+import { useDeleteCourseMutation, useListTeachersQuery } from '@/services/generatedApi.ts'
 import { useListCoursesInfiniteQuery } from '@/services/injectedApi.ts'
-import { recordsCountText } from '@/utils/constants.ts'
+import { nothingFoundMessage, recordsCountText, searchMessage } from '@/utils/constants.ts'
 import { formatDate } from '@/utils/dateUtils.ts'
-import { Button, NumberFormatter, Table, Text } from '@mantine/core'
+import { lithuanianSearchFilter } from '@/utils/optionFilters.ts'
+import { Button, NumberFormatter, Select, Table, Text } from '@mantine/core'
+import { useField } from '@mantine/form'
 import React, { useMemo } from 'react'
 import { Link } from 'react-router'
 
 export function AdminViewCourses() {
-  const query = useListCoursesInfiniteQuery({ items: 20 })
+  const teacher = useField({ initialValue: null as null | string })
+
+  const query = useListCoursesInfiniteQuery({
+    items: 20,
+    userId: Number(teacher.getValue()) || undefined
+  })
   const [deleteRecord] = useDeleteCourseMutation()
   const ref = useFetchPageInViewport(query)
   const items = useMemo(() => query.data?.pages.flatMap(x => x.items) ?? [], [query.data])
 
+  const teachersQuery = useListTeachersQuery(undefined, {
+    selectFromResult: ({ data }) => ({
+      data: data?.map(x => ({
+        value: String(x.id),
+        label: x.name,
+        normalizedName: x.normalizedName
+      })) ?? []
+    })
+  })
+
   return (
-    <TableLayout topBar={<Button variant="light" component={Link} to="stats">Statistika</Button>}>
+    <TableLayout
+      topBar={
+        <>
+          <Button variant="light" component={Link} to="stats">Statistika</Button>
+          <Select
+            {...teacher.getInputProps()}
+            placeholder={searchMessage}
+            nothingFoundMessage={nothingFoundMessage}
+            filter={lithuanianSearchFilter}
+            maxDropdownHeight={200}
+            searchable
+            clearable
+            w={'13rem'}
+            data={teachersQuery.data}
+          />
+        </>
+      }>
       <Table.Thead>
         <Table.Tr>
           <Table.Th w="45%">Pavadinimas</Table.Th>
@@ -51,10 +83,8 @@ export function AdminViewCourses() {
               />
             </Table.Td>
             <Table.Td ta="right">
-              <ProtectedComponent authRole={'Admin'}>
-                <EditButton to={item.id}/>
-                <DeleteButton onClick={() => deleteRecord(item.id)}/>
-              </ProtectedComponent>
+              <EditButton to={item.id}/>
+              <DeleteButton onClick={() => deleteRecord(item.id)}/>
             </Table.Td>
           </Table.Tr>
         ))}
