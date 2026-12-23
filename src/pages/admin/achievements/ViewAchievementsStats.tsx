@@ -81,7 +81,7 @@ export function ViewAchievementsStats() {
                   {expanded ? <CaretDownIcon size="1.2rem"/> : <CaretRightIcon size="1.2rem"/>}
                 </Table.Td>
                 <Table.Td>{type.name}</Table.Td>
-                <Table.Td><b>{type.count}</b></Table.Td>
+                <Table.Td>{type.count}</Table.Td>
               </Table.Tr>
               <Table.Tr
                 id={`type-achievements-${type.id}`}
